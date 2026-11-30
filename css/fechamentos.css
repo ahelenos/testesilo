@@ -1774,16 +1774,16 @@
 
 
 /* =========================================================
-   V8.0.9 — Produção diária do mês (Silo + Presença)
+   V8.0.10 — Produção diária do mês (verde + m³ por funcionário)
    ========================================================= */
 .fm-op-panel{padding:22px 24px}
 .fm-op-heading{align-items:center;margin-bottom:16px}
 .fm-op-heading h2{font-size:20px}
 .fm-op-heading-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.fm-op-icon{display:block;color:#2563eb;line-height:1}
+.fm-op-icon{display:block;color:#0c8061;line-height:1}
 .fm-op-info{font-size:12px;color:#667085;line-height:1.6;margin:8px 0 0}
 .fm-op-info.is-warning{color:#a16207}
-.fm-op-badge{display:inline-flex;align-items:center;justify-content:center;border:1px solid #dbeafe;background:#eff6ff;color:#1d4ed8;border-radius:99px;font-size:10px;font-weight:750;padding:6px 10px;white-space:nowrap}
+.fm-op-badge{display:inline-flex;align-items:center;justify-content:center;border:1px solid #c7e8da;background:#ecf8f2;color:#075d43;border-radius:99px;font-size:10px;font-weight:750;padding:6px 10px;white-space:nowrap}
 .fm-op-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px}
 .fm-op-stat{border:1px solid #e7edf6;background:#f8fbff;border-radius:14px;padding:15px 18px;min-width:0}
 .fm-op-stat > span{color:#667085;font-size:12px;display:block}
@@ -1797,16 +1797,21 @@
 .fm-op-weekdays,.fm-op-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .fm-op-weekdays{margin-bottom:5px}
 .fm-op-weekdays > span{font-size:10px;font-weight:750;color:#667085;text-align:center;padding:4px 2px}
-.fm-op-day{position:relative;min-width:0;height:76px;border:1px solid #e1e7f0;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#edf2f9;color:#344054;outline-offset:1px;font-variant-numeric:tabular-nums}
+.fm-op-day{position:relative;min-width:0;height:88px;border:1px solid #e1e7f0;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#edf2f9;color:#344054;outline-offset:1px;font-variant-numeric:tabular-nums}
 .fm-op-day.is-blank{background:transparent;border-color:transparent}
-.fm-op-day.is-producing{background:#327aee;border-color:#327aee;color:#fff}
-.fm-op-day.is-registered{background:#eef3fa;border-color:#dce5f1;color:#344054}
+.fm-op-day.is-producing{background:#0c8061;border-color:#0c8061;color:#fff}
+.fm-op-day.is-registered{background:#ebf7f1;border-color:#cbe7d9;color:#24483b}
 .fm-op-day.is-missing,.fm-op-day.is-idle{background:#f8fafc;color:#98a2b3;border-style:dashed}
 .fm-op-number{font-size:13px;font-weight:800;line-height:1.1}
 .fm-op-volume{font-size:11px;font-weight:800;white-space:nowrap;line-height:1.15}
 .fm-op-attendance{font-size:10px;line-height:1.1;font-weight:650;white-space:nowrap}
-.fm-op-day.is-missing .fm-op-volume,.fm-op-day.is-missing .fm-op-attendance,
-.fm-op-day.is-idle .fm-op-volume,.fm-op-day.is-idle .fm-op-attendance{color:#98a2b3}
+.fm-op-productivity{font-size:9px;line-height:1.12;font-weight:700;white-space:nowrap;
+  display:flex;align-items:baseline;justify-content:center;gap:2px}
+.fm-op-productivity-unit-mini{display:none}
+.fm-op-day.is-producing .fm-op-productivity{color:#fff}
+.fm-op-day.is-registered .fm-op-productivity{color:#315a49}
+.fm-op-day.is-missing .fm-op-volume,.fm-op-day.is-missing .fm-op-attendance,.fm-op-day.is-missing .fm-op-productivity,
+.fm-op-day.is-idle .fm-op-volume,.fm-op-day.is-idle .fm-op-attendance,.fm-op-day.is-idle .fm-op-productivity{color:#98a2b3}
 .fm-op-attendance-short,.fm-op-attendance-mini{display:none}
 .fm-op-day[tabindex]{cursor:help}
 .fm-op-day:not(.is-blank):focus-visible{outline:3px solid #f59e0b;z-index:3}
@@ -1830,10 +1835,11 @@
 .fm-report-op-summary strong{font-size:16px;margin-top:4px}
 .fm-report-op-summary small{display:block;color:#64748b;font-size:9px;margin-top:3px}
 .fm-op-calendar.is-report{gap:4px}
-.fm-op-calendar.is-report .fm-op-day{height:45px;gap:1px}
+.fm-op-calendar.is-report .fm-op-day{height:55px;gap:1px}
 .fm-op-calendar.is-report .fm-op-number{font-size:10px}
 .fm-op-calendar.is-report .fm-op-volume{font-size:8px}
 .fm-op-calendar.is-report .fm-op-attendance{font-size:8px}
+.fm-op-calendar.is-report .fm-op-productivity{font-size:7.5px;gap:1px}
 .fm-report-op-note{font-size:9px;line-height:1.5;color:#667085;margin:10px 0 0}
 @media(max-width:850px){
   .fm-op-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1848,10 +1854,11 @@
   .fm-op-stat > span{font-size:10px}
   .fm-op-stat div small{font-size:10px}
   .fm-op-calendar-header > span{font-size:10px}
-  .fm-op-day{height:67px;gap:3px}
+  .fm-op-day{height:82px;gap:3px}
   .fm-op-number{font-size:12px}
   .fm-op-volume{font-size:9px}
   .fm-op-attendance{font-size:9px}
+  .fm-op-productivity{font-size:8px}
   .fm-op-attendance-full{display:none}
   .fm-op-attendance-short{display:inline}
   .fm-op-footer{flex-direction:column}
@@ -1867,22 +1874,28 @@
   .fm-op-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fm-op-stat:first-child{grid-column:1 / -1}
   .fm-op-calendar-header{flex-direction:column;align-items:flex-start;gap:2px}
+  .fm-op-productivity{flex-direction:column;align-items:center;gap:0;line-height:1.05}
+  .fm-op-day{height:94px}
 }
 @media(max-width:390px){
   .fm-op-attendance-short{display:none}
   .fm-op-attendance-mini{display:inline}
   .fm-op-weekdays,.fm-op-calendar{gap:3px}
-  .fm-op-day{height:72px;gap:2px;border-radius:6px}
+  .fm-op-day{height:96px;gap:2px;border-radius:6px}
   .fm-op-volume{font-size:8px;white-space:normal;text-align:center;overflow-wrap:normal}
   .fm-op-attendance{font-size:8px}
+  .fm-op-productivity{font-size:8px}
+  .fm-op-productivity-unit-full{display:none}
+  .fm-op-productivity-unit-mini{display:inline}
 }
 @media print{
   #reportDialog .fm-report-operation{break-inside:avoid!important;border-color:#cbd5e1!important;padding:8px!important}
   #reportDialog .fm-report-op-summary > div{padding:5px!important}
   #reportDialog .fm-report-op-summary strong{font-size:12px!important}
-  #reportDialog .fm-op-calendar.is-report .fm-op-day{height:39px!important}
+  #reportDialog .fm-op-calendar.is-report .fm-op-day{height:51px!important}
   #reportDialog .fm-op-calendar.is-report .fm-op-volume,
   #reportDialog .fm-op-calendar.is-report .fm-op-attendance{font-size:8px!important}
+  #reportDialog .fm-op-calendar.is-report .fm-op-productivity{font-size:7.5px!important;flex-direction:row!important}
   #reportDialog .fm-report-op-note{font-size:8px!important}
-  #reportDialog .fm-op-day.is-producing{background:#327aee!important;color:#fff!important}
+  #reportDialog .fm-op-day.is-producing{background:#0c8061!important;border-color:#0c8061!important;color:#fff!important}
 }

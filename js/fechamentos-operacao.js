@@ -1,4 +1,4 @@
-/* V8.0.9 — Produção diária do mês: médias por dia com atividade.
+/* V8.0.10 — Produção diária do mês: produtividade m³/func. por dia.
    Sem leitura de movimentos individuais ou dados pessoais no navegador. */
 (() => {
   "use strict";
@@ -36,6 +36,11 @@
   }
   function formatPeople(value) {
     return Number(value).toLocaleString("pt-BR",{maximumFractionDigits:0});
+  }
+  function formatProductivity(value) {
+    // Índice diário, com duas casas decimais e arredondamento estável.
+    const rounded = Math.round((Number(value) + 1e-9) * 100) / 100;
+    return rounded.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
   }
   function formatDate(iso) {
     return `${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}`;
@@ -106,16 +111,27 @@
       const css = `fm-op-day ${producing?"is-producing":idle?"is-idle":hasData?"is-registered":"is-missing"}`;
       const m3 = idle || day.m3 === null ? "—" : `${formatM3(day.m3)} m³`;
       const attendance = idle || day.people === null ? "—" : formatPeople(day.people);
+      // O denominador precisa ser uma presença positiva efetivamente registrada.
+      // Sem presença válida, o índice é indisponível (não é zero).
+      const productivity = !idle && day.m3 !== null && day.people !== null && day.people > 0
+        ? formatProductivity(day.m3 / day.people) : null;
       const peopleDescription = day.people === null ? "presença sem registro" :
         `${formatPeople(day.people)} ${day.people===1?"funcionário presente":"funcionários presentes"}`;
       const dayLabel = `${WEEK[new Date(`${day.date}T12:00:00Z`).getUTCDay()]}, ${formatDate(day.date)}: `;
+      const productivityDescription = productivity !== null
+        ? `; produtividade de ${productivity} m³ por funcionário`
+        : "; produtividade indisponível (sem presença positiva ou sem atividade)";
       const label = idle
-        ? dayLabel+"sem concretagem e sem funcionários presentes (0 m³ e 0 presentes); há lançamentos registrados neste dia."
-        : dayLabel+`${day.m3===null?"concretagem sem registro":`${formatM3(day.m3)} m³ concretados`}; ${peopleDescription}`;
+        ? dayLabel+"sem concretagem e sem funcionários presentes (0 m³ e 0 presentes); há lançamentos registrados neste dia; produtividade indisponível."
+        : dayLabel+`${day.m3===null?"concretagem sem registro":`${formatM3(day.m3)} m³ concretados`}; ${peopleDescription}${productivityDescription}`;
+      const productivityMarkup = productivity === null ? "—" :
+        `<span class="fm-op-productivity-value">${productivity}</span>`+
+        ' <span class="fm-op-productivity-unit"><span class="fm-op-productivity-unit-full">m³/func.</span><span class="fm-op-productivity-unit-mini">m³/f.</span></span>';
       const text = `<span class="fm-op-number" aria-hidden="true">${Number(day.date.slice(-2))}</span>`+
         `<span class="fm-op-volume" aria-hidden="true">${m3}</span>`+
         `<span class="fm-op-attendance" aria-hidden="true">${attendance=== "—" ? "—" : attendance+
-          ' <span class="fm-op-attendance-full">presentes</span><span class="fm-op-attendance-short">pres.</span><span class="fm-op-attendance-mini">p.</span>'}</span>`;
+          ' <span class="fm-op-attendance-full">presentes</span><span class="fm-op-attendance-short">pres.</span><span class="fm-op-attendance-mini">p.</span>'}</span>`+
+        `<span class="fm-op-productivity" aria-hidden="true">${productivityMarkup}</span>`;
       return asReport
         ? `<span class="${css}" aria-label="${label}">${text}</span>`
         : `<span class="${css}" tabindex="0" aria-label="${label}" data-tooltip="${label}">${text}</span>`;
@@ -215,7 +231,8 @@
       Presentes: colaboradores com manhã e tarde registradas no Controle de Presença, sem os ajustes do Fechamento.
       As duas médias consideram apenas os dias com concretagem maior que zero ou ao menos um presente.
       — indica ausência de atividade (0 m³ e 0 presentes) ou falta de registro, sem excluir registros históricos.
-      0,0 m³ indica presença registrada sem concretagem.</p>
+      0,0 m³ indica presença registrada sem concretagem. A produtividade diária (m³/func.) é o
+      volume concretado dividido pela quantidade de presentes; sem presença positiva, mostra —.</p>
     </section>`;
   }
 
