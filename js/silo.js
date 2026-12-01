@@ -1,4 +1,4 @@
-﻿const APP_VERSION = "5.1.25";
+const APP_VERSION = "5.1.26";
 (() => {
 "use strict";
 try {
@@ -313,76 +313,214 @@ function renderHistory(){
  $("historyBody").innerHTML=mm.map(m=>`<tr><td>${siloDateTimeLabel(m.date)}</td><td><span class="pill ${m.type}">${m.type==="entrada"?"Entrada":"Consumo"}</span></td><td>${fmtKg(m.quantity)}</td><td>${m.type==="consumo"?(m.concretagem_m3!=null?`${fmtNum(m.concretagem_m3)} m³`:"—"):"—"}</td><td>${escapeHtml(m.observation||"")}</td>${isAdmin()?`<td><button class="tiny" data-edit="${escapeHtml(m.id)}">Editar</button><button class="tiny danger" data-delete="${escapeHtml(m.id)}">Excluir</button></td>`:""}</tr>`).join("")||`<tr><td colspan="6" class="empty">Nenhuma movimentação neste mês.</td></tr>`;
 }
 function drawConsumptionChart(){
- const c=$("consumptionChart"),ctx=c.getContext("2d"),rect=c.getBoundingClientRect(),dpr=devicePixelRatio||1,w=Math.max(300,rect.width),h=300;
- c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const c=$("consumptionChart");
+  const scroll=c.closest(".silo-consumption-scroll");
+  const panel=c.closest(".chart-panel") || c.parentElement;
+  const note=$("siloConsumptionNote");
+  const caption=$("siloConsumptionCaption");
+  const data=[...dailyConsumption(monthMovements()).entries()]
+    .filter(([date,quantity])=>date.startsWith(`${state.month}-`) && Number.isFinite(Number(quantity)) && Number(quantity)>0)
+    .sort(([a],[b])=>a.localeCompare(b))
+    .map(([date,quantity])=>({date,value:Number(quantity)}));
+  const count=data.length;
+  const dayWord=count===1?"dia":"dias";
+  if(note)note.textContent=`${count} ${dayWord} com consumo`;
+  const availableWidth=scroll ? scroll.clientWidth : c.getBoundingClientRect().width;
+  const w=Math.max(300,availableWidth || 300,92+Math.max(0,count-1)*27);
+  if(caption)caption.textContent=count
+    ?`${count} ${dayWord} com consumo no mês (kg). Datas sem consumo foram omitidas. Passe o mouse, toque ou use as setas do teclado para consultar os valores.${w>availableWidth+5?" Arraste para ver as demais datas.":""}`
+    :"Nenhum consumo registrado neste mês.";
+  const h=window.matchMedia("(max-width:650px)").matches?250:300;
+  c.style.width=`${w}px`;
+  c.style.height=`${h}px`;
+  const dpr=Math.min(window.devicePixelRatio||1,3);
+  c.width=Math.round(w*dpr);
+  c.height=Math.round(h*dpr);
+  const ctx=c.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  c.tabIndex=count?0:-1;
+  c.setAttribute("aria-label",count
+    ?`Consumo diário de cimento: ${count} ${dayWord} com consumo no mês. Use as setas para consultar os dias.`
+    :"Consumo diário de cimento: nenhum consumo registrado no mês.");
+  panel.classList.add("chart-tooltip-host");
 
- const mm=monthMovements(),map=dailyConsumption(mm),[yy,mo]=state.month.split("-").map(Number),days=new Date(yy,mo,0).getDate(),vals=Array.from({length:days},(_,i)=>map.get(`${state.month}-${String(i+1).padStart(2,"0")}`)||0),max=Math.max(...vals,1),left=42,right=18,top=18,bottom=38,cw=w-left-right,ch=h-top-bottom;
+  let tooltip=panel.querySelector(".chart-tooltip");
+  if(!tooltip){
+    tooltip=document.createElement("div");
+    tooltip.className="chart-tooltip";
+    tooltip.setAttribute("role","status");
+    tooltip.setAttribute("aria-live","polite");
+    const heading=document.createElement("strong");
+    const detail=document.createElement("span");
+    tooltip.append(heading,detail);
+    panel.appendChild(tooltip);
+  }
+  tooltip.classList.remove("visible");
 
- ctx.strokeStyle="#e6eaf0";ctx.lineWidth=1;ctx.font="11px Inter, sans-serif";ctx.fillStyle="#7b8794";
- for(let i=0;i<=4;i++){const y=top+ch-i*ch/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(left+cw,y);ctx.stroke();ctx.fillText(fmtNum(max*i/4),4,y+4)}
+  const font='11px Inter, system-ui, sans-serif';
+  ctx.font=font;
+  const formatAxis=value=>new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2}).format(value);
+  const maxValue=count?Math.max(...data.map(item=>item.value)):0;
+  const roughStep=Math.max(maxValue/4,0.001);
+  const magnitude=Math.pow(10,Math.floor(Math.log10(roughStep)));
+  const step=[1,1.5,2,2.5,3,4,5,10].map(mult=>mult*magnitude).find(candidate=>candidate>=roughStep) || magnitude*10;
+  const yMax=step*4;
+  const left=Math.max(48,ctx.measureText(formatAxis(yMax)).width+16);
+  const right=16,top=23,bottom=38,cw=w-left-right,ch=h-top-bottom;
+  const toPoint=(item,index)=>({
+    x:left+(count===1?cw/2:index/(count-1)*cw),
+    y:top+ch-(item.value/yMax)*ch
+  });
 
- ctx.beginPath();vals.forEach((v,i)=>{const x=left+(days===1?0:i/(days-1))*cw,y=top+ch-(v/max)*ch;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.lineTo(left+cw,top+ch);ctx.lineTo(left,top+ch);ctx.closePath();ctx.fillStyle="rgba(37,99,235,.10)";ctx.fill();
+  ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=top+ch-i*ch/4;
+    ctx.beginPath();
+    ctx.strokeStyle=i===0?"#cbd5e1":"#e7edf5";
+    ctx.setLineDash(i===0?[]:[3,4]);
+    ctx.moveTo(left,y);
+    ctx.lineTo(left+cw,y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle="#7b8794";
+    ctx.textAlign="right";
+    ctx.fillText(formatAxis(step*i),left-9,y+4);
+  }
+  ctx.textAlign="center";
+  if(!count){
+    ctx.font="13px Inter, system-ui, sans-serif";
+    ctx.fillStyle="#64748b";
+    ctx.fillText("Sem consumo registrado no período",left+cw/2,top+ch/2);
+    c.onpointermove=null;
+    c.onpointerdown=null;
+    c.onpointerleave=null;
+    c.onkeydown=null;
+    c.onblur=null;
+    return;
+  }
 
- ctx.beginPath();vals.forEach((v,i)=>{const x=left+(days===1?0:i/(days-1))*cw,y=top+ch-(v/max)*ch;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle="#2563eb";ctx.lineWidth=3;ctx.stroke();
+  const points=data.map(toPoint);
+  const maxLabels=Math.max(2,Math.floor(cw/57));
+  const every=Math.max(1,Math.ceil((count-1)/(maxLabels-1)));
+  ctx.font=font;
+  for(let i=0;i<count;i++){
+    if(i%every!==0 && i!==count-1)continue;
+    ctx.fillStyle="#7b8794";
+    ctx.fillText(data[i].date.slice(8)+"/"+data[i].date.slice(5,7),points[i].x,h-12);
+  }
 
- ctx.fillStyle="#7b8794";[0,Math.floor((days-1)/3),Math.floor((days-1)*2/3),days-1].forEach(i=>{const x=left+(days===1?0:i/(days-1))*cw;ctx.fillText(String(i+1).padStart(2,"0"),x-6,h-12)});
+  let selected=-1;
+  function redraw(activeIndex=-1){
+    ctx.clearRect(left,top-7,cw+right, ch+9);
+    // Restore the horizontal guidelines after clearing the plot.
+    for(let i=0;i<=4;i++){
+      const y=top+ch-i*ch/4;
+      ctx.beginPath();
+      ctx.strokeStyle=i===0?"#cbd5e1":"#e7edf5";
+      ctx.lineWidth=1;
+      ctx.setLineDash(i===0?[]:[3,4]);
+      ctx.moveTo(left,y);
+      ctx.lineTo(left+cw,y);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    if(count>1){
+      ctx.beginPath();
+      points.forEach((point,index)=>index?ctx.lineTo(point.x,point.y):ctx.moveTo(point.x,point.y));
+      ctx.strokeStyle="#2563eb";
+      ctx.lineWidth=2.6;
+      ctx.lineJoin="round";
+      ctx.lineCap="round";
+      ctx.stroke();
+    }
+    points.forEach((point,index)=>{
+      const active=activeIndex===index;
+      ctx.beginPath();
+      ctx.arc(point.x,point.y,active?5.5:3.8,0,Math.PI*2);
+      ctx.fillStyle="#2563eb";
+      ctx.fill();
+      ctx.strokeStyle="#ffffff";
+      ctx.lineWidth=active?2.5:1.8;
+      ctx.stroke();
+    });
+    if(activeIndex>=0){
+      const point=points[activeIndex];
+      ctx.beginPath();
+      ctx.setLineDash([3,4]);
+      ctx.moveTo(point.x,top);
+      ctx.lineTo(point.x,top+ch);
+      ctx.strokeStyle="#93b4f5";
+      ctx.lineWidth=1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Draw the active point above its guide.
+      ctx.beginPath();
+      ctx.arc(point.x,point.y,5.5,0,Math.PI*2);
+      ctx.fillStyle="#2563eb";
+      ctx.fill();
+      ctx.lineWidth=2.5;
+      ctx.strokeStyle="#ffffff";
+      ctx.stroke();
+    }
+  }
+  redraw();
 
- /* Tooltip interativo */
- const panel=c.closest(".chart-panel") || c.parentElement;
- panel.classList.add("chart-tooltip-host");
+  function showAt(index,clientX,clientY){
+    selected=Math.max(0,Math.min(count-1,index));
+    redraw(selected);
+    const point=data[selected];
+    tooltip.children[0].textContent=point.date.slice(8)+"/"+point.date.slice(5,7)+"/"+point.date.slice(0,4);
+    tooltip.children[1].textContent=`Consumo: ${fmtNum(point.value)} kg`;
+    const hostRect=panel.getBoundingClientRect();
+    const x=clientX-hostRect.left;
+    const y=clientY-hostRect.top;
+    const tipWidth=190;
+    const leftPos=Math.max(8,Math.min(hostRect.width-tipWidth-8,x+12));
+    const topPos=y-78>=8?y-78:y+14;
+    tooltip.style.left=`${leftPos}px`;
+    tooltip.style.top=`${topPos}px`;
+    tooltip.classList.add("visible");
+  }
 
- let tooltip=panel.querySelector(".chart-tooltip");
- if(!tooltip){
-   tooltip=document.createElement("div");
-   tooltip.className="chart-tooltip";
-   tooltip.setAttribute("role","status");
-   tooltip.setAttribute("aria-live","polite");
-   panel.appendChild(tooltip);
- }
+  const indexFromPointer=clientX=>{
+    const x=clientX-c.getBoundingClientRect().left;
+    const ratio=cw>0?(x-left)/cw:0;
+    return count===1?0:Math.max(0,Math.min(count-1,Math.round(ratio*(count-1))));
+  };
+  const focusIndex=index=>{
+    const chosen=Math.max(0,Math.min(count-1,index));
+    const point=points[chosen];
+    if(scroll){
+      const pad=24;
+      if(point.x<scroll.scrollLeft+pad)scroll.scrollLeft=Math.max(0,point.x-pad);
+      if(point.x>scroll.scrollLeft+scroll.clientWidth-pad){
+        scroll.scrollLeft=point.x-scroll.clientWidth+pad;
+      }
+    }
+    const rect=c.getBoundingClientRect();
+    showAt(chosen,rect.left+point.x,rect.top+point.y);
+  };
 
- const hideTooltip=()=>{
-   tooltip.classList.remove("visible");
- };
-
- const showTooltip=(clientX,clientY)=>{
-   const canvasRect=c.getBoundingClientRect();
-   const px=clientX-canvasRect.left;
-   const plotX=Math.max(left,Math.min(left+cw,px));
-   const ratio=days>1?(plotX-left)/cw:0;
-   const index=Math.max(0,Math.min(days-1,Math.round(ratio*(days-1))));
-   const day=String(index+1).padStart(2,"0");
-   const iso=`${state.month}-${day}`;
-   const value=Number(vals[index]||0);
-
-   tooltip.innerHTML =
-     `<strong>${new Date(`${iso}T00:00:00`).toLocaleDateString("pt-BR")}</strong>` +
-     `<span>Consumo: <b>${fmtNum(value)} kg</b></span>`;
-
-   const hostRect=panel.getBoundingClientRect();
-   let leftPos=clientX-hostRect.left+12;
-   let topPos=clientY-hostRect.top-82;
-
-   if(leftPos+180>hostRect.width) leftPos=clientX-hostRect.left-192;
-   if(leftPos<8) leftPos=8;
-   if(topPos<8) topPos=clientY-hostRect.top+14;
-
-   tooltip.style.left=`${leftPos}px`;
-   tooltip.style.top=`${topPos}px`;
-   tooltip.classList.add("visible");
- };
-
- c.onpointermove=(event)=>{
-   showTooltip(event.clientX,event.clientY);
- };
-
- c.onpointerleave=()=>{
-   hideTooltip();
- };
-
- c.onpointerdown=(event)=>{
-   showTooltip(event.clientX,event.clientY);
- };
+  c.onpointermove=e=>showAt(indexFromPointer(e.clientX),e.clientX,e.clientY);
+  c.onpointerdown=e=>{
+    c.focus({preventScroll:true});
+    showAt(indexFromPointer(e.clientX),e.clientX,e.clientY);
+  };
+  c.onpointerleave=()=>{
+    if(document.activeElement!==c){selected=-1;redraw();tooltip.classList.remove("visible");}
+  };
+  c.onfocus=()=>{if(selected<0)focusIndex(0);};
+  c.onkeydown=e=>{
+    if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
+    e.preventDefault();
+    const next=e.key==="Home"?0:e.key==="End"?count-1:
+      Math.max(0,Math.min(count-1,(selected<0?0:selected)+(e.key==="ArrowRight"?1:-1)));
+    focusIndex(next);
+  };
+  c.onblur=()=>{selected=-1;redraw();tooltip.classList.remove("visible");};
 }
+
 function drawMixChart(){
  const c=$("mixChart"),ctx=c.getContext("2d"),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1,w=Math.max(260,r.width),h=250;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  const mm=monthMovements(),en=mm.filter(m=>m.type==="entrada").reduce((s,m)=>s+Number(m.quantity||0),0),co=mm.filter(m=>m.type==="consumo").reduce((s,m)=>s+Number(m.quantity||0),0),total=en+co||1;

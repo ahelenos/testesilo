@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><link rel="icon" type="image/x-icon" href="./favicon.ico?v=5.1.25"><link rel="shortcut icon" type="image/x-icon" href="./favicon.ico?v=5.1.25"><title>Controle de Silo — Gestão de Fábrica</title><link rel="stylesheet" href="css/style.css?v=5.1.25">  <link rel="stylesheet" href="css/loading.css?v=5.1.25">
+<meta http-equiv="Expires" content="0"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><link rel="icon" type="image/x-icon" href="./favicon.ico?v=5.1.25"><link rel="shortcut icon" type="image/x-icon" href="./favicon.ico?v=5.1.25"><title>Controle de Silo — Gestão de Fábrica</title><link rel="stylesheet" href="css/style.css?v=5.1.26">  <link rel="stylesheet" href="css/loading.css?v=5.1.25">
 <style>
 .diagnostic-actions{margin-top:12px}
 .diagnostic-panel{margin-top:12px;padding:12px;border:1px solid rgba(0,0,0,.15);border-radius:10px;background:#f7f7f7;text-align:left}
@@ -52,7 +52,7 @@
   </div>
   <div id="deliveryHistoryBody" class="delivery-history-list"></div>
 </section>
-<section class="dashboard-grid"><article class="panel chart-panel"><div class="panel-head"><div><span class="eyebrow">CONSUMO</span><h2>Consumo diário</h2></div><span class="chart-note">kg por dia</span></div><canvas id="consumptionChart"></canvas></article>
+<section class="dashboard-grid"><article class="panel chart-panel"><div class="panel-head"><div><span class="eyebrow">CONSUMO</span><h2>Consumo diário</h2></div><span class="chart-note" id="siloConsumptionNote">Dias com consumo</span></div><div class="silo-consumption-scroll"><canvas id="consumptionChart" role="group" aria-describedby="siloConsumptionCaption" aria-label="Gráfico de consumo diário de cimento"></canvas></div><p class="silo-consumption-caption" id="siloConsumptionCaption">Exibe apenas os dias com consumo registrado. Passe o mouse, toque ou use o teclado para consultar cada data.</p></article>
 <article class="panel stock-panel"><div class="panel-head"><div><span class="eyebrow">CAPACIDADE</span><h2>Nível do estoque</h2></div></div><div class="stock-ring"><div><strong id="stockPercent">0%</strong><span>ocupado</span></div></div><div class="bar"><i id="stockBar"></i></div><div class="stock-caption"><span>0 kg</span><b id="stockCaptionStatus" class="stock-status">Capacidade disponível</b><span id="capacityValue2">—</span></div></article>
 <article class="panel autonomy-panel"><div class="panel-head"><div><span class="eyebrow">PLANEJAMENTO</span><h2>Autonomia estimada do estoque</h2></div><span class="chart-note">baseada no consumo médio</span></div><div class="autonomy-main"><div class="autonomy-number"><strong id="autonomyDays">—</strong><span>dias de autonomia</span></div><div class="autonomy-info"><div><span>Estoque atual</span><strong id="autonomyStock">0 kg</strong></div><div><span>Consumo médio — últimos 10 dias</span><strong id="autonomyAverage">0 kg/dia</strong></div></div></div><div class="autonomy-track"><i id="autonomyBar"></i></div><div class="autonomy-foot"><span id="autonomyMessage">Aguardando dados de consumo</span><b id="autonomyDate">—</b></div></article>
 <article class="panel summary"><div class="panel-head"><div><span class="eyebrow">RESUMO DO MÊS</span><h2>Indicadores</h2></div></div><div class="summary-row"><span>Entradas</span><strong id="monthEntries">0 kg</strong></div><div class="summary-row"><span>Consumos</span><strong id="monthConsumption">0 kg</strong></div><div class="summary-row"><span>Dias com consumo</span><strong id="consumptionDays">0</strong></div><div class="summary-row"><span>Concretagem no período</span><strong id="monthConcrete">0 m³</strong></div><div class="summary-row"><span>Consumo por m³</span><strong id="monthConcreteRatio">—</strong></div><div class="summary-highlight"><span>Média mensal</span><strong id="monthAverage">0 kg/dia</strong></div></article></section>
@@ -98,7 +98,7 @@ window.addEventListener("unhandledrejection", function(event){
 </script><script>
 window.__SILO_HTML_DIAGNOSTIC__.push("[HTML] antes de carregar silo.js");
 </script>
-<script src="js/silo.js?v=5.1.25"></script>
+<script src="js/silo.js?v=5.1.26"></script>
 <script>
 window.__SILO_HTML_DIAGNOSTIC__.push("[HTML] silo.js tag concluída");
 </script></body></html>

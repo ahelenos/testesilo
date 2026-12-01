@@ -668,3 +668,31 @@
 .module-controle-compras:before{background:#0d9488}
 .module-controle-compras .module-icon{background:#e8faf6}
 .module-controle-compras .module-arrow{color:#0d9488}
+
+
+/* V8.0.11 — Consumo diário: somente dias com consumo e navegação acessível */
+.chart-panel .chart-note#siloConsumptionNote{
+  display:inline-flex;align-items:center;min-height:27px;
+  padding:5px 10px;border-radius:999px;
+  border:1px solid #dbeafe;background:#eff6ff;
+  color:#1d4ed8;font-size:11px;font-weight:700;white-space:nowrap;
+}
+.silo-consumption-scroll{
+  width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent;
+}
+.silo-consumption-scroll canvas{
+  display:block;max-width:none;touch-action:pan-x;
+  border-radius:8px;outline-offset:2px;
+}
+.silo-consumption-scroll canvas:focus-visible{
+  outline:2px solid #2563eb;
+}
+.silo-consumption-caption{
+  margin:4px 0 0;color:#667085;font-size:11px;line-height:1.5;
+}
+@media(max-width:650px){
+  .chart-panel .panel-head{gap:10px;flex-wrap:wrap;}
+  .silo-consumption-caption{font-size:10.5px;}
+}
