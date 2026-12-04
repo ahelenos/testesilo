@@ -1001,6 +1001,7 @@ function renderAbsenceList(targetId, entries, emptyText){
         <strong>${esc(item.nome)}</strong>
         <span>${item.total} ${item.total===1?"falta":"faltas"} no período</span>
       </div>
+      <div class="absence-dates"><span>${item.total===1?"Data da falta:":"Datas das faltas:"}</span> ${item.dates.map(date=>esc(formatDateShort(date))).join(", ")}</div>
       ${observations}
     </article>`;
   }).join("");
@@ -1076,6 +1077,7 @@ async function loadAbsences(){
         return {
           nome:c.nome,
           total:absences.length,
+          dates:absences,
           observations
         };
       }).filter(item=>item.total>0).sort((a,b)=>{
