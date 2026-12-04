@@ -1,4 +1,4 @@
-/* V9.0 — Controle de Maquiagem */
+/* V9.0.1 — Controle de Maquiagem */
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id),sb=window.supabaseClient, I=window.MaqImport;
@@ -28,14 +28,15 @@ async function query(reset=true){
  let q;try{q=reset||!state.query?readQuery():state.query;}catch(e){msg(errorText(e),true);return;}
  if(reset){state.page=0;state.cal=q.p_inicio.slice(0,7);}
  const seq=++state.seq,page=state.page;
+ team.clear();
  msg("Consultando registros…");$("exportBtn").disabled=true;$("printBtn").disabled=true;
  $("prevPage").disabled=true;$("nextPage").disabled=true;
  try{
   const d=await rpc("maq_consultar",{...q,p_pagina:page,p_limite:50});if(seq!==state.seq)return;
   if(page>0&&page*50>=Number(d.total)){state.page=Math.max(0,Math.ceil(d.total/50)-1);return await query(false);}
-  state.query=q;state.data=d;options(d,q);render();
+  state.query=q;state.data=d;options(d,q);render();await team.load(q,d.revisao);if(seq!==state.seq)return;
   msg(d.total?"":"Nenhum registro encontrado para os filtros informados.");
- }catch(e){if(seq===state.seq){state.data=null;state.query=null;clearResults();msg(errorText(e),true);}}
+ }catch(e){if(seq===state.seq){state.data=null;state.query=null;clearResults();team.clear("Consulta indisponível.");msg(errorText(e),true);}}
  finally{if(seq===state.seq){$("exportBtn").disabled=!state.data;$("printBtn").disabled=!state.data;}}
 }
 function clearResults(){for(const k of ["kQty","kVol","kAvgQ","kAvgV","kDays","kAvgPiece","pageLabel","filterInfo","recordsInfo"])$(k).textContent="—";for(const k of ["dailyChart","monthlyChart","calendar","groupRows","distribution","records"])$(k).replaceChildren();}
@@ -56,9 +57,9 @@ function renderCalendar(){
  const by=new Map((q.p_excluidos?[]:state.data.diario).map(x=>[x.data,x]));
  for(let d=1;d<=Number(lastDay(m).slice(-2));d++){
   const iso=`${m}-${String(d).padStart(2,"0")}`,r=by.get(iso),outside=iso<q.p_inicio||iso>q.p_fim;
-  const b=button("",()=>openDay(iso,r),"maq-day"+(r?" has-data":"")+(outside?" outside":""));b.disabled=!r||outside;
-  b.append(el("strong",d),el("span",r?`${fmt(r.quantidade)} peças`:"—"));if(r)b.append(el("span",fmt(r.volume,3)+" m³"));
-  b.setAttribute("aria-label",date(iso)+(r?`: ${r.quantidade} peças, ${fmt(r.volume,3)} metros cúbicos`:outside?" fora do período":" sem registros"));container.append(b);
+  const b=button("",()=>openDay(iso,r),"maq-day"+(r?" has-data":"")+(outside?" outside":""));const e=team.dayInfo(iso);b.disabled=outside||q.p_excluidos||(!r&&!e&&!(state.admin&&iso<=today()));
+  b.append(el("strong",d),el("span",r?`${fmt(r.quantidade)} peças`:"—"));if(r)b.append(el("span",fmt(r.volume,3)+" m³"));if(!outside&&!q.p_excluidos)team.appendDay(b,iso,!!r,q);
+  b.setAttribute("aria-label",date(iso)+(r?`: ${r.quantidade} peças, ${fmt(r.volume,3)} metros cúbicos`:outside?" fora do período":" sem registros")+(!outside&&!q.p_excluidos&&e?` · ${team.detail(iso,q)}`:""));container.append(b);
  }
 }
 function td(tr,v){tr.append(el("td",v));}
@@ -86,8 +87,8 @@ function renderRecords(){
  $("pageLabel").textContent=`Página ${state.page+1} de ${Math.max(1,Math.ceil(total/50))}`;$("prevPage").disabled=state.page===0;$("nextPage").disabled=last>=total;
 }
 async function openDay(iso,r){
- const seq=++state.daySeq;state.day=iso;$("dayTitle").textContent=date(iso);$("daySummary").textContent=`${fmt(r.quantidade)} peças · ${fmt(r.volume,3)} m³`;const body=$("dayRows");body.replaceChildren(el("p","Consultando…"));$("dayDialog").showModal();
- try{const d=await rpc("maq_consultar",{...state.query,p_inicio:iso,p_fim:iso,p_pagina:0,p_limite:50});if(seq!==state.daySeq)return;body.replaceChildren();const list=el("div",undefined,"maq-day-list");for(const x of d.registros){const item=el("div");item.append(el("strong",`${x.peca} · ${x.produto}`),el("p",`${x.obra} · ${x.grupo} · ${x.secao} · ${fmt(x.quantidade)} peça(s) · ${fmt(x.volume_total,3)} m³`));list.append(item);}body.append(list);if(d.total>50)body.append(el("p","Exibindo 50 registros. Use o botão abaixo para consultar todos."));}
+ const seq=++state.daySeq;state.day=iso;$("dayTitle").textContent=date(iso);$("daySummary").textContent=`${r?`${fmt(r.quantidade)} peças · ${fmt(r.volume,3)} m³`:"Sem registros de acabamento no filtro"} · ${team.detail(iso,state.query)}`;$("dayTeam").disabled=iso>today()||state.query.p_excluidos;const body=$("dayRows");body.replaceChildren(el("p","Consultando…"));$("dayDialog").showModal();
+ try{const d=await rpc("maq_consultar",{...state.query,p_inicio:iso,p_fim:iso,p_pagina:0,p_limite:50});if(seq!==state.daySeq)return;body.replaceChildren();const list=el("div",undefined,"maq-day-list");for(const x of d.registros){const item=el("div");item.append(el("strong",`${x.peca} · ${x.produto}`),el("p",`${x.obra} · ${x.grupo} · ${x.secao} · ${fmt(x.quantidade)} peça(s) · ${fmt(x.volume_total,3)} m³`));list.append(item);}if(!d.registros.length)list.append(el("p","Nenhum registro no filtro deste dia."));body.append(list);if(d.total>50)body.append(el("p","Exibindo 50 registros. Use o botão abaixo para consultar todos."));}
  catch(e){if(seq===state.daySeq)body.replaceChildren(el("p",errorText(e),"maq-error"));}
 }
 const csvCell=(v,protect=true)=>{let s=String(v??"");if(protect&&/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
@@ -117,7 +118,7 @@ async function printReport(){
    page++;
   }while(page*1000<total);
   $("printInfo").textContent=filterInfo(q)+` · ${fmt(total)} registros`;
-  document.body.classList.add("maq-print-ready");msg("");window.print();
+  team.preparePrint();document.body.classList.add("maq-print-ready");msg("");window.print();
  }catch(e){msg(errorText(e),true);}
  finally{document.body.classList.remove("maq-print-ready");body.replaceChildren();btn.disabled=!state.data;}
 }
@@ -200,5 +201,7 @@ $("importBtn").onclick=openImport;$("importFile").onchange=readFile;["importStar
 $("recordForm").onsubmit=saveRecord;fields.forEach(k=>$("e_"+k).addEventListener("input",updateEditTotal));
 $("historyBtn").onclick=()=>{state.hist=0;$("historyDialog").showModal();history();};$("histPrev").onclick=()=>{if(state.hist>0){state.hist--;history();}};$("histNext").onclick=()=>{state.hist++;history();};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="importDialog"&&state.importBusy)return;$(b.dataset.close).close();});$("importDialog").addEventListener("cancel",e=>{if(state.importBusy)e.preventDefault();});
+const team=MaqEquipe.create({$,el,button,fmt,date,rpc,today,errorText,isAdmin:()=>state.admin,refresh:()=>query(false),calendarRefresh:renderCalendar});
+$("dayTeam").onclick=()=>{const iso=state.day;$("dayDialog").close();team.open(iso);};
 boot();
 })();
