@@ -1,0 +1,37 @@
+/* V9.0 — estilos exclusivos, sobre a linguagem visual dos módulos existentes */
+.maq-page .maq-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+.maq-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end}
+.maq-page label{font-size:12px;font-weight:650;color:#405775}
+.maq-page .maq-filters input,.maq-page .maq-filters select,.maq-page .cm-section-head select{display:block;width:100%;margin:6px 0 0;min-height:42px;padding:9px 11px;border:1px solid #d9e2ed;border-radius:9px;background:white;color:#10213b}
+.maq-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.maq-pager{justify-content:flex-end;margin-top:14px;color:#64748b;font-size:12px}
+.maq-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.maq-charts>div{min-width:0;border:1px solid #e5eaf2;border-radius:12px;padding:14px}
+.maq-charts h3{font-size:15px;margin:0 0 6px}
+.maq-chart{overflow-x:auto;min-height:200px}
+.maq-chart svg{display:block;width:100%;min-width:300px;height:auto}
+.maq-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.maq-calendar .maq-week{text-align:center;color:#64748b;font-size:11px;font-weight:700;padding:5px}
+.maq-day{min-height:87px;border:1px dashed #dce3ee;border-radius:9px;background:#f8fafc;padding:7px;text-align:left;color:#64748b;display:flex;flex-direction:column;gap:5px;overflow-wrap:anywhere}
+.maq-day strong{font-size:13px}.maq-day span{font-size:11px}.maq-day.has-data{background:#ecfdf3;border:1px solid #a7e0bd;color:#166534;cursor:pointer}.maq-day.outside{opacity:.45}.maq-day:disabled{cursor:default}.maq-day.has-data:hover{background:#d9f7e6}
+.maq-table-wrap{overflow-x:auto;max-width:100%}.maq-table{width:100%;border-collapse:collapse;font-size:12px;color:#24344d}.maq-table th{text-align:left;background:#f3f6fa;color:#536986;font-size:11px;white-space:nowrap}.maq-table th,.maq-table td{padding:10px 9px;border-bottom:1px solid #e7edf4;vertical-align:top}.maq-table td{overflow-wrap:anywhere}.maq-table td:nth-child(1){white-space:nowrap}.maq-table .btn{font-size:11px;padding:6px 8px;min-height:30px;white-space:nowrap}
+.maq-check{display:flex!important;align-items:flex-start;gap:8px;line-height:1.45}.maq-page .maq-check input{width:17px!important;height:17px!important;min-height:0!important;margin:1px 0!important;flex:none}
+.maq-error{color:#b42318;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}.maq-preview{padding:14px;background:#f7faff;border:1px solid #dbe6f3;border-radius:10px;margin:16px 0;line-height:1.65;font-size:13px;white-space:pre-line}
+.maq-conflict,.maq-history{border:1px solid #dfe7f1;border-radius:10px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}.maq-conflict{border-left:4px solid #d97706}.maq-history summary{cursor:pointer;font-weight:650;color:#24456c}.maq-history pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:#f5f7fa;padding:10px;border-radius:8px}
+.maq-bar-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(75px,2fr) auto;gap:10px;align-items:center;font-size:12px;margin:9px 0}.maq-track{height:10px;border-radius:8px;background:#e9eef5;overflow:hidden}.maq-bar{height:100%;background:#2563eb;border-radius:8px}.maq-bar-row strong{font-size:12px;white-space:nowrap}
+.maq-day-list{display:grid;gap:8px}.maq-day-list div{border:1px solid #e1e7ef;border-radius:8px;padding:10px;font-size:13px}
+.maq-page button:focus-visible,.maq-page select:focus-visible,.maq-page input:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+@media(max-width:850px){.maq-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.maq-charts{grid-template-columns:1fr}.maq-page .maq-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.maq-page .cm-main{width:calc(100% - 20px);margin-top:18px}.maq-page .cm-panel{padding:13px}.maq-page .cm-summary article{padding:12px}.maq-page .cm-summary strong{font-size:20px;overflow-wrap:anywhere}.maq-page .cm-hero h1{font-size:26px}.maq-calendar{gap:3px}.maq-day{min-height:66px;padding:4px;gap:3px}.maq-day strong{font-size:11px}.maq-day span{font-size:9px}.maq-page .cm-dialog-card{padding:16px}.maq-page .cm-form-grid{grid-template-columns:1fr}.maq-bar-row{grid-template-columns:minmax(70px,1fr) minmax(40px,1fr) auto;gap:5px}.maq-page .cm-header{padding:12px}}
+@media print{.maq-page{background:#fff}.maq-page .cm-header,.maq-page .cm-hero-actions,.maq-page .maq-actions,.maq-page #filterForm,.maq-page .maq-admin,.maq-page .cm-footer,.maq-page dialog,.maq-page .cm-back{display:none!important}.maq-page .cm-main{width:100%;margin:0}.maq-page .cm-panel,.maq-page .cm-summary article{box-shadow:none;break-inside:avoid}.maq-page .maq-table-wrap{overflow:visible}.maq-page .maq-table{font-size:9px}.maq-page .maq-table th,.maq-page .maq-table td{padding:4px}.maq-page .maq-charts{grid-template-columns:1fr}.maq-day.has-data{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+.maq-print-only{display:none}
+@media print{
+ .maq-print-ready #screenRecords{display:none!important}
+ .maq-print-ready .maq-print-only{display:block!important;break-inside:auto}
+ .maq-print-only table{table-layout:auto;overflow-wrap:anywhere}
+ .maq-print-only thead{display:table-header-group}
+ .maq-print-only tr{break-inside:avoid}
+ .maq-page .maq-table .btn{display:none}
+ .maq-page #groupRows td:last-child,.maq-page #groupRows ~ th:last-child{display:none}
+}

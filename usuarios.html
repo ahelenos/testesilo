@@ -84,6 +84,7 @@
             <th>Fechamentos de Mês</th>
             <th>Controle Consoles</th>
             <th>Controle Compras</th>
+            <th>Controle de Maquiagem</th>
              <th>Apresentação Comercial</th>
             <th scope="col" class="users-actions-head">Ações</th>
           </tr>
@@ -208,6 +209,12 @@
            </select>
          </div>
 <div>
+           <label for="newControleMaquiagem">Controle de Maquiagem</label>
+           <select id="newControleMaquiagem">
+             <option value="none">Sem acesso</option><option value="viewer">Visualizar</option><option value="admin">Administrar</option>
+           </select>
+         </div>
+         <div>
            <label for="newApresentacaoComercial">Apresentação Comercial</label>
            <select id="newApresentacaoComercial" name="newApresentacaoComercial">
              <option value="none">Sem acesso</option>
@@ -327,6 +334,12 @@
            </select>
          </div>
 <div>
+           <label for="editControleMaquiagem">Controle de Maquiagem</label>
+           <select id="editControleMaquiagem">
+             <option value="none">Sem acesso</option><option value="viewer">Visualizar</option><option value="admin">Administrar</option>
+           </select>
+         </div>
+         <div>
            <label for="editApresentacaoComercial">Apresentação Comercial</label>
            <select id="editApresentacaoComercial" name="editApresentacaoComercial">
              <option value="none">Sem acesso</option>
@@ -396,6 +409,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js?v=5.1.37"></script>
 <script src="js/loading.js?v=5.1.37"></script>
-<script src="js/usuarios.js?v=8.0.5"></script>
+<script src="js/usuarios.js?v=9.0"></script>
 </body>
 </html>

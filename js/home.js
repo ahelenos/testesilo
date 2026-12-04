@@ -95,12 +95,13 @@ async function boot(){
       ["fechamentos_mes","fechamentosModuleCard"],
       ["controle_consoles","controleConsolesModuleCard"],
       ["controle_compras","controleComprasModuleCard"],
+      ["controle_maquiagem","controleMaquiagemModuleCard"],
       ["apresentacao_comercial","apresentacaoComercialModuleCard"]
     ];
     for(const [module,cardId] of moduleCards){
       try{
         let permission;
-        if(module === "corpo_prova" || module === "fechamentos_mes" || module === "controle_consoles" || module === "controle_compras" || module === "apresentacao_comercial"){
+        if(module === "corpo_prova" || module === "fechamentos_mes" || module === "controle_consoles" || module === "controle_compras" || module === "controle_maquiagem" || module === "apresentacao_comercial"){
           const {data:isGlobalAdmin,error:adminCheckError}=await supabaseClient.rpc("is_global_admin");
           if(!adminCheckError && isGlobalAdmin===true) permission="admin";
           else {

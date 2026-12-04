@@ -233,7 +233,30 @@ function montagemByMonth(rows){
   return new Map(rows.map(r=>[String(r.mes).slice(0,7),r]));
 }
 
+let maqLoadVersion=0, maqClosingLoads=0;
+async function importMaquiagem(){
+ if(!isAdmin() || maqClosingLoads>0)return;
+ const month=state.month, version=maqLoadVersion, btn=$("maqImportBtn"), status=$("maqImportStatus");
+ btn.disabled=true;status.textContent="Consultando Controle de Maquiagem…";
+ try{
+  const {data,error}=await sb.rpc("maq_totais_fechamento_mes",{p_mes:`${month}-01`});
+  if(error)throw error;
+  if(month!==state.month || version!==maqLoadVersion)return;
+  if(!data?.tem_importacao && !Number(data?.registros)){status.textContent="Nenhuma importação encontrada para este mês. Valores preservados.";return;}
+  const q=Number(data.quantidade),v=Number(data.volume);
+  if(!Number.isSafeInteger(q)||q<0||q>2147483647||!Number.isFinite(v)||v<0||v>=1e11)throw new Error("Totais fora dos limites do fechamento.");
+  const cobertura=Number(data.dias_cobertos)<Number(data.dias_mes)
+   ? `\nAtenção: exportações cobrem ${data.dias_cobertos} de ${data.dias_mes} dias do mês. O total pode estar incompleto.\n` : "";
+  if(!window.confirm(`Importar ${fmtInt(q)} peças e ${fmtM3(v)} de ${monthLabel(month)}?${cobertura} Os valores atuais serão substituídos no formulário. O fechamento só será alterado ao salvar.`)){status.textContent="Importação cancelada. Valores preservados.";return;}
+  $("maquiagem_qtd").value=q; $("maquiagem_m3").value=v.toFixed(3);
+  calculateDerived();if(state.closing)renderAnnualComparison();
+  status.textContent="Valores preenchidos. Salve o fechamento para confirmar.";
+ }catch(error){if(month===state.month && version===maqLoadVersion)status.textContent=translateError(error);}
+ finally{btn.disabled=maqClosingLoads>0;}
+}
 async function loadClosing({refreshClimate=false}={}){
+  maqLoadVersion++;maqClosingLoads++;$("maqImportBtn").disabled=true;
+  $("maqImportStatus").textContent="Importação manual: os valores só serão gravados ao salvar o fechamento.";
   // A consulta de chuva roda em paralelo e nunca bloqueia os indicadores existentes.
   void window.FechamentosClima?.load(state.month,{force:refreshClimate});
   // Consulta agregada e independente: falha de Silo/Presença não bloqueia o fechamento.
@@ -298,7 +321,7 @@ async function loadClosing({refreshClimate=false}={}){
     }
     renderAttendance();renderKpis();setFormDisabled(!isAdmin());updateHistorySelection();renderComparison();renderAnnualComparison();renderCharts();
   }catch(error){console.error(error);setMessage(translateError(error),"error");state.closing=null;resetForm();state.attendance=state.presenceBaseline||[];renderAttendance();renderKpis();}
-  finally{doneLoading();}
+  finally{doneLoading();maqClosingLoads=Math.max(0,maqClosingLoads-1);$("maqImportBtn").disabled=maqClosingLoads>0;}
 }
 // V6.0.7: Fechamentos existentes mantem os dados historicos de Consoles.
 // Nao consultar o Controle Consoles ao abrir/editar um fechamento ja salvo.
@@ -911,6 +934,7 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginEr
 $("monthPicker").addEventListener("change",()=>{const v=$("monthPicker").value;if(v){state.month=v;loadClosing();loadHistory();}});
 $("refreshBtn").addEventListener("click",async()=>{await loadClosing({refreshClimate:true});await loadHistory();});
 $("resetBtn").addEventListener("click",resetChanges);
+$("maqImportBtn").addEventListener("click",importMaquiagem);
 $("deleteClosingBtn").addEventListener("click",deleteClosing);
 $("closingForm").addEventListener("submit",saveClosing);
 $("reportBtn").addEventListener("click",openReport);

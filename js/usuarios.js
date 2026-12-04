@@ -60,7 +60,8 @@ function normalizeUser(row){
     fechamentos_mes: row.fechamentos_mes_permission || "none",
     controle_consoles: row.controle_consoles_permission || "none",
     apresentacao_comercial: row.apresentacao_comercial_permission || "none",
-    controle_compras: row.controle_compras_permission || "none"
+    controle_compras: row.controle_compras_permission || "none",
+    controle_maquiagem: row.controle_maquiagem_permission || "none"
   };
 }
 
@@ -93,6 +94,7 @@ function renderUsers(){
       <td>${pill(permissionText(u.fechamentos_mes),u.fechamentos_mes==="admin"?"access-admin":(u.fechamentos_mes==="viewer"?"access-viewer":"access-none"))}</td>
       <td>${pill(permissionText(u.controle_consoles),u.controle_consoles==="admin"?"access-admin":(u.controle_consoles==="viewer"?"access-viewer":"access-none"))}</td>
       <td>${pill(permissionText(u.controle_compras),u.controle_compras==="admin"?"access-admin":(u.controle_compras==="viewer"?"access-viewer":"access-none"))}</td>
+      <td>${pill(permissionText(u.controle_maquiagem),u.controle_maquiagem==="admin"?"access-admin":(u.controle_maquiagem==="viewer"?"access-viewer":"access-none"))}</td>
       <td>${pill(permissionText(u.apresentacao_comercial),u.apresentacao_comercial==="admin"?"access-admin":(u.apresentacao_comercial==="viewer"?"access-viewer":"access-none"))}</td>
       <td>
         <div class="row-actions">
@@ -146,7 +148,8 @@ async function loadUsers(){
         fechamentos_mes: modulePermissions.fechamentos_mes ?? user.fechamentos_mes,
         controle_consoles: modulePermissions.controle_consoles ?? user.controle_consoles,
         apresentacao_comercial: modulePermissions.apresentacao_comercial ?? user.apresentacao_comercial,
-        controle_compras: modulePermissions.controle_compras ?? user.controle_compras
+        controle_compras: modulePermissions.controle_compras ?? user.controle_compras,
+        controle_maquiagem: modulePermissions.controle_maquiagem ?? user.controle_maquiagem
       };
     });
 
@@ -201,6 +204,7 @@ function openEditor(id){
   $("editControleConsoles").value=selectedUser.controle_consoles;
   $("editApresentacaoComercial").value=selectedUser.apresentacao_comercial;
   $("editControleCompras").value=selectedUser.controle_compras;
+  $("editControleMaquiagem").value=selectedUser.controle_maquiagem;
   $("editError").textContent="";
   $("editUserDialog").showModal();
 }
@@ -215,7 +219,8 @@ async function applyModulePermissions(userId, permissions){
     ["fechamentos_mes",permissions.fechamentos_mes_permission],
     ["controle_consoles",permissions.controle_consoles_permission],
     ["apresentacao_comercial",permissions.apresentacao_comercial_permission],
-    ["controle_compras",permissions.controle_compras_permission]
+    ["controle_compras",permissions.controle_compras_permission],
+    ["controle_maquiagem",permissions.controle_maquiagem_permission]
   ];
 
   for(const [module,permission] of entries){
@@ -260,7 +265,8 @@ async function saveEditor(){
     fechamentos_mes_permission:$("editFechamentosMes").value,
     controle_consoles_permission:$("editControleConsoles").value,
     apresentacao_comercial_permission:$("editApresentacaoComercial").value,
-    controle_compras_permission:$("editControleCompras").value
+    controle_compras_permission:$("editControleCompras").value,
+    controle_maquiagem_permission:$("editControleMaquiagem").value
   };
 
   try{
@@ -323,7 +329,8 @@ async function createUser(){
       fechamentos_mes_permission:$("newFechamentosMes").value,
       controle_consoles_permission:$("newControleConsoles").value,
       apresentacao_comercial_permission:$("newApresentacaoComercial").value,
-      controle_compras_permission:$("newControleCompras").value
+      controle_compras_permission:$("newControleCompras").value,
+    controle_maquiagem_permission:$("newControleMaquiagem").value
     };
 
     await SiloSupabase.adminUserManagement("create_user",{
@@ -434,7 +441,8 @@ async function openHistory(id){
       controle_consoles:"Controle Consoles",
       fechamentos_mes:"Fechamentos de Mês",
       corpo_prova:"Corpo de Prova",
-      controle_compras:"Controle Compras"
+      controle_compras:"Controle Compras",
+      controle_maquiagem:"Controle de Maquiagem"
     };
 
     const actionNames={
